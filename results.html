@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ query }} - Searchly</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700&family=Nunito+Sans:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body class="results-page">
+  <div class="results-shell">
+    <header class="results-header">
+      <a class="results-logo" href="{{ url_for('home') }}">
+        <span class="c1">S</span><span class="c2">e</span><span class="c3">a</span><span class="c1">r</span><span class="c4">c</span><span class="c5">h</span><span class="c2">l</span><span class="c3">y</span>
+      </a>
+      <form class="results-search" action="{{ url_for('search') }}" method="get" target="_blank" rel="noopener noreferrer">
+        <input type="text" name="q" value="{{ query }}" aria-label="Search input" />
+        <button type="submit" name="mode" value="search">Search</button>
+      </form>
+    </header>
+
+    <main class="results-main">
+      {% if error %}
+      <p class="results-error">{{ error }}</p>
+      {% endif %}
+
+      {% if ai_answer %}
+      <section class="ai-card">
+        <p class="ai-label">Gemini Answer</p>
+        <p class="ai-answer">{{ ai_answer }}</p>
+        {% if ai_points %}
+        <ul class="ai-points">
+          {% for point in ai_points %}
+          <li>{{ point }}</li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+      </section>
+      {% endif %}
+
+      {% if results %}
+      <p class="results-count">Showing {{ results|length }} Wikipedia results for "{{ query }}"</p>
+      <section class="results-list">
+        {% for result in results %}
+        <article class="result-item">
+          {% if result.thumbnail %}
+          <img class="result-thumb" src="{{ result.thumbnail }}" alt="{{ result.title }}" loading="lazy" />
+          {% endif %}
+          <a class="result-link" href="{{ result.url }}" target="_blank" rel="noopener noreferrer">{{ result.title }}</a>
+          <p class="result-url">{{ result.url }}</p>
+          <p class="result-snippet">{{ result.snippet }}</p>
+          {% if result.summary and result.summary != result.snippet %}
+          <p class="result-summary">{{ result.summary }}</p>
+          {% endif %}
+          <p class="result-meta">
+            {% if result.word_count %}{{ result.word_count }} words{% endif %}
+            {% if result.word_count and result.last_updated %} | {% endif %}
+            {% if result.last_updated %}Updated {{ result.last_updated }}{% endif %}
+          </p>
+        </article>
+        {% endfor %}
+      </section>
+      {% else %}
+      <p class="results-empty">No results found for "{{ query }}".</p>
+      {% endif %}
+    </main>
+  </div>
+</body>
+</html>
